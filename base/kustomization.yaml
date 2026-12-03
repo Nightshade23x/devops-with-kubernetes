@@ -15,16 +15,16 @@ resources:
 images:
 - name: todo-app
   newName: europe-north1-docker.pkg.dev/gen-lang-client-0541268770/dwk-images/todo-app
-  newTag: 44ed6867281670173be10bdbdfc684f7cf161d75
+  newTag: 21a052dcec5d3baba87d5ae4245fab151eaf0e41
 - name: todo-backend
   newName: europe-north1-docker.pkg.dev/gen-lang-client-0541268770/dwk-images/todo-backend
-  newTag: 44ed6867281670173be10bdbdfc684f7cf161d75
+  newTag: 21a052dcec5d3baba87d5ae4245fab151eaf0e41
 - name: todo-broadcaster
   newName: europe-north1-docker.pkg.dev/gen-lang-client-0541268770/dwk-images/todo-broadcaster
-  newTag: 44ed6867281670173be10bdbdfc684f7cf161d75
+  newTag: 21a052dcec5d3baba87d5ae4245fab151eaf0e41
 - name: todo-cronjob
   newName: europe-north1-docker.pkg.dev/gen-lang-client-0541268770/dwk-images/todo-cronjob
-  newTag: 44ed6867281670173be10bdbdfc684f7cf161d75
+  newTag: 21a052dcec5d3baba87d5ae4245fab151eaf0e41
 
 
 patches:
