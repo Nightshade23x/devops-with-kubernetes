@@ -50,3 +50,4 @@ Exercises for the University of Helsinki's DevOps with Kubernetes course.
 - [4.6 — The project, step 23](https://github.com/Nightshade23x/devops-with-kubernetes/tree/4.6)
 - [4.7 — Baby steps to GitOps](https://github.com/Nightshade23x/devops-with-kubernetes/tree/4.7)
 - [4.8 — The project, step 24](https://github.com/Nightshade23x/devops-with-kubernetes/tree/4.8)
+- [4.9 — The project, step 25](https://github.com/Nightshade23x/devops-with-kubernetes/tree/4.9)
