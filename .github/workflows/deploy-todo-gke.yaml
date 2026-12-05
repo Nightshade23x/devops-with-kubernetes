@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   id-token: write
 
 concurrency:
@@ -20,6 +20,7 @@ concurrency:
 env:
   PROJECT_ID: gen-lang-client-0541268770
   IMAGE_BASE: europe-north1-docker.pkg.dev/gen-lang-client-0541268770/dwk-images
+  CONFIG_REPO: Nightshade23x/devops-with-kubernetes-config
 
 jobs:
   build-publish:
@@ -28,12 +29,14 @@ jobs:
     timeout-minutes: 30
 
     steps:
-      - name: Checkout repository
+      - name: Checkout application source
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          path: source
+          persist-credentials: false
 
       - name: Determine release environment
+        working-directory: source
         shell: bash
         run: |
           set -euo pipefail
@@ -42,9 +45,11 @@ jobs:
 
           if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
             echo "TARGET_ENV=production" >> "$GITHUB_ENV"
+            echo "TARGET_BRANCH=production" >> "$GITHUB_ENV"
             echo "IMAGE_TAG=prod-$SOURCE_SHA" >> "$GITHUB_ENV"
           else
             echo "TARGET_ENV=staging" >> "$GITHUB_ENV"
+            echo "TARGET_BRANCH=main" >> "$GITHUB_ENV"
             echo "IMAGE_TAG=$SOURCE_SHA" >> "$GITHUB_ENV"
           fi
 
@@ -68,6 +73,7 @@ jobs:
           password: ${{ steps.auth.outputs.access_token }}
 
       - name: Build and push images
+        working-directory: source
         shell: bash
         run: |
           set -euo pipefail
@@ -84,11 +90,19 @@ jobs:
           docker build -t "$IMAGE_BASE/todo-broadcaster:$IMAGE_TAG" ./todo_broadcaster
           docker push "$IMAGE_BASE/todo-broadcaster:$IMAGE_TAG"
 
+      - name: Checkout configuration repository
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.CONFIG_REPO }}
+          ref: ${{ env.TARGET_BRANCH }}
+          token: ${{ secrets.CONFIG_REPO_TOKEN }}
+          path: config
+
       - name: Set up Kustomize
         uses: imranismail/setup-kustomize@v3
 
-      - name: Update image tags
-        working-directory: base
+      - name: Update configuration repository image tags
+        working-directory: config/base
         shell: bash
         run: |
           set -euo pipefail
@@ -102,6 +116,7 @@ jobs:
           kustomize build ../overlays/production > /tmp/production.yaml
 
       - name: Publish deployment configuration
+        working-directory: config
         shell: bash
         run: |
           set -euo pipefail
@@ -111,30 +126,17 @@ jobs:
 
           git add base/kustomization.yaml
 
-          if [[ "$TARGET_ENV" == "staging" ]]; then
-
-            if git diff --cached --quiet; then
-              exit 0
-            fi
-
-            git commit -m "Release staging $SOURCE_SHA"
-            git push origin HEAD:main
-
-          else
-
-            TREE=$(git write-tree)
-
-            if git ls-remote --exit-code --heads origin production >/dev/null; then
-              git fetch origin refs/heads/production
-              PARENT=$(git rev-parse FETCH_HEAD)
-            else
-              PARENT="$SOURCE_SHA"
-            fi
-
-            RELEASE=$(git commit-tree "$TREE" \
-              -p "$PARENT" \
-              -m "Release production $GITHUB_REF_NAME from $SOURCE_SHA")
-
-            git push origin "$RELEASE:refs/heads/production"
-
+          if git diff --cached --quiet; then
+            echo "Configuration is already up to date."
+            exit 0
           fi
+
+          if [[ "$TARGET_ENV" == "production" ]]; then
+            git commit -m "Release production $GITHUB_REF_NAME from $SOURCE_SHA"
+          else
+            git commit -m "Release staging $SOURCE_SHA"
+          fi
+
+          git push origin "HEAD:refs/heads/$TARGET_BRANCH"
+
+          echo "Published $TARGET_ENV configuration successfully."
