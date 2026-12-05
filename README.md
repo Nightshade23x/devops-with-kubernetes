@@ -51,3 +51,12 @@ Exercises for the University of Helsinki's DevOps with Kubernetes course.
 - [4.7 — Baby steps to GitOps](https://github.com/Nightshade23x/devops-with-kubernetes/tree/4.7)
 - [4.8 — The project, step 24](https://github.com/Nightshade23x/devops-with-kubernetes/tree/4.8)
 - [4.9 — The project, step 25](https://github.com/Nightshade23x/devops-with-kubernetes/tree/4.9)
+- [4.10 — The project, the grande finale](https://github.com/Nightshade23x/devops-with-kubernetes/tree/4.10)
+
+### Todo deployment configuration
+
+The Todo project's Kubernetes manifests and GitOps configurations are maintained in a separate repository:
+
+https://github.com/Nightshade23x/devops-with-kubernetes-config
+
+Commits to main deploy to staging, while tagged releases deploy to production.

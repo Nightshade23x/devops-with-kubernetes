@@ -76,7 +76,7 @@ ul { padding: 0; }
 </style>
 </head>
 <body>
-<h1>Todo App - GitOps v2</h1>
+<h1>Todo App - GitOps v3</h1>
 <img src="__IMAGE_ROUTE__" alt="Random image">
 <form class="form" id="todo-form">
   <input id="todo-input" type="text" maxlength="140" required
