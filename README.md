@@ -63,3 +63,4 @@ Changes to Todo application files on main deploy to staging, while tags prefixed
 
 ### Part 5
 - [5.1 — DIY CRD & Controller](https://github.com/Nightshade23x/devops-with-kubernetes/tree/5.1/dummy_site)
+- [5.2 — Getting started with Istio service mesh](https://github.com/Nightshade23x/devops-with-kubernetes/tree/5.2/istio)
