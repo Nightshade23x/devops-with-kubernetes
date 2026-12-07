@@ -1,0 +1,7 @@
+apiVersion: dwk.example.com/v1
+kind: DummySite
+metadata:
+  name: wikipedia-site
+  namespace: dummy-sites
+spec:
+  website_url: https://en.wikipedia.org/wiki/Kubernetes

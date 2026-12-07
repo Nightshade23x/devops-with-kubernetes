@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: dummy-site-controller
+  namespace: dummy-sites
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: dummy-site-controller
+  namespace: dummy-sites
+rules:
+  - apiGroups: ["dwk.example.com"]
+    resources: ["dummysites"]
+    verbs: ["get", "list", "watch"]
+
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "create", "patch"]
+
+  - apiGroups: [""]
+    resources: ["services"]
+    verbs: ["get", "create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: dummy-site-controller
+  namespace: dummy-sites
+subjects:
+  - kind: ServiceAccount
+    name: dummy-site-controller
+    namespace: dummy-sites
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: dummy-site-controller

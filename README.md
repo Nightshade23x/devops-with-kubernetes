@@ -59,4 +59,7 @@ The Todo project's Kubernetes manifests and GitOps configurations are maintained
 
 https://github.com/Nightshade23x/devops-with-kubernetes-config
 
-Commits to main deploy to staging, while tagged releases deploy to production.
+Changes to Todo application files on main deploy to staging, while tags prefixed with `todo-` deploy to production.
+
+### Part 5
+- [5.1 — DIY CRD & Controller](https://github.com/Nightshade23x/devops-with-kubernetes/tree/5.1/dummy_site)

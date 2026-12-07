@@ -4,8 +4,13 @@ on:
   push:
     branches:
       - main
+    paths:
+      - "the_project/**"
+      - "todo_backend/**"
+      - "todo_cronjob/**"
+      - "todo_broadcaster/**"
     tags:
-      - "**"
+      - "todo-*"
 
   workflow_dispatch:
 
