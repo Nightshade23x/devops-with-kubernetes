@@ -1,0 +1,104 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wikipedia-app
+  namespace: wikipedia-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: wikipedia-app
+  template:
+    metadata:
+      labels:
+        app: wikipedia-app
+    spec:
+      automountServiceAccountToken: false
+
+      securityContext:
+        fsGroup: 1000
+
+      initContainers:
+        - name: initial-download
+          image: curlimages/curl:8.12.1
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -eu
+
+              echo "Downloading initial Kubernetes article"
+
+              curl --fail --silent --show-error --location \
+                --max-time 60 --retry 2 \
+                --user-agent "DWKWikipediaBot/1.0 (https://github.com/Nightshade23x/devops-with-kubernetes)" \
+                --output /website/index.tmp \
+                https://en.wikipedia.org/wiki/Kubernetes
+
+              test -s /website/index.tmp
+              mv /website/index.tmp /website/index.html
+
+              echo "Initial Wikipedia article downloaded successfully"
+          volumeMounts:
+            - name: website
+              mountPath: /website
+
+        - name: wikipedia-sidecar
+          image: curlimages/curl:8.12.1
+          imagePullPolicy: IfNotPresent
+          restartPolicy: Always
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -eu
+
+              while true; do
+                random=$(od -An -N2 -tu2 /dev/urandom | tr -d '[:space:]')
+                delay=$((300 + random % 601))
+
+                echo "$(date -u) Waiting $delay seconds before next download"
+                sleep "$delay"
+
+                echo "$(date -u) Downloading random Wikipedia article"
+
+                if url=$(curl --fail --silent --show-error --location \
+                  --max-time 60 --retry 2 \
+                  --user-agent "DWKWikipediaBot/1.0 (https://github.com/Nightshade23x/devops-with-kubernetes)" \
+                  --output /website/index.tmp \
+                  --write-out '%{url_effective}' \
+                  https://en.wikipedia.org/wiki/Special:Random) \
+                  && test -s /website/index.tmp; then
+
+                  mv /website/index.tmp /website/index.html
+
+                  echo "$(date -u) Website updated successfully: $url"
+                else
+                  rm -f /website/index.tmp
+                  echo "$(date -u) Download failed; preserving existing page"
+                fi
+              done
+          volumeMounts:
+            - name: website
+              mountPath: /website
+
+      containers:
+        - name: nginx
+          image: nginx:1.28-alpine
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          volumeMounts:
+            - name: website
+              mountPath: /usr/share/nginx/html
+              readOnly: true
+
+      volumes:
+        - name: website
+          emptyDir: {}
