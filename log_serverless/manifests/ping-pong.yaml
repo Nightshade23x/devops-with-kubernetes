@@ -1,0 +1,39 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: ping-pong
+  namespace: log-serverless
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/min-scale: "0"
+        autoscaling.knative.dev/max-scale: "3"
+    spec:
+      containerConcurrency: 1
+      containers:
+        - name: ping-pong
+          image: dev.local/ping-pong:5.7
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          env:
+            - name: DB_HOST
+              value: ping-pong-postgres.log-serverless.svc.cluster.local
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_NAME
+              value: pingpong
+            - name: DB_USER
+              value: pingpong
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ping-pong-db-secret
+                  key: POSTGRES_PASSWORD
+          readinessProbe:
+              httpGet:
+                path: /ready
+                port: 3000
+              periodSeconds: 10
+              timeoutSeconds: 6
