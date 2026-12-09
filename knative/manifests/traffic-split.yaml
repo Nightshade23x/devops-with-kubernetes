@@ -1,0 +1,8 @@
+spec:
+  traffic:
+    - revisionName: hello-00001
+      latestRevision: false
+      percent: 50
+    - revisionName: hello-00002
+      latestRevision: false
+      percent: 50

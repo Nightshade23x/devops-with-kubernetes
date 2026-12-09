@@ -1,0 +1,8 @@
+﻿========== HELLO WORLD ==========
+NAME    URL                                        LATESTCREATED   LATESTREADY   READY   REASON
+hello   http://hello.default.172.23.0.3.sslip.io   hello-00001     hello-00001   True    
+NAME          CONFIG NAME   GENERATION   READY   REASON   ACTUAL REPLICAS   DESIRED REPLICAS
+hello-00001   hello         1            True             1                 1
+Hello World!
+NAME                                      READY   STATUS    RESTARTS   AGE
+hello-00001-deployment-6b5485898d-w5n4z   2/2     Running   0          19s
