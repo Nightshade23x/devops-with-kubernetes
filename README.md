@@ -68,3 +68,4 @@ Changes to Todo application files on main deploy to staging, while tags prefixed
 - [5.4 — Wikipedia with init and sidecar](https://github.com/Nightshade23x/devops-with-kubernetes/tree/5.4/wikipedia_app)
 - [5.6 — Trying serverless](https://github.com/Nightshade23x/devops-with-kubernetes/tree/5.6/knative)
 - [5.7 — Deploy to serverless](https://github.com/Nightshade23x/devops-with-kubernetes/tree/5.7/log_serverless)
+- [5.8 — Landscape](https://github.com/Nightshade23x/devops-with-kubernetes/tree/5.8/landscape)
